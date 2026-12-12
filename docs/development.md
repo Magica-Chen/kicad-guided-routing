@@ -8,6 +8,7 @@
 | `.agents/plugins/marketplace.json`, `.claude-plugin/marketplace.json` | Codex and Claude Code marketplace entries pointing to `./plugin` |
 | `plugin/.codex-plugin/`, `plugin/.claude-plugin/` | Host manifests for the installable plugin |
 | `deepseek/index.js`, `cordis.patch.yml`, `package.json` | DeepSeek Harness provider, profile bundle and installation metadata |
+| `marketplace/deepseek.json` | Public DeepSeek Discover index. Each release entry points to an immutable Git commit. |
 | `examples/two-pads/`, `tests/` | Original native boards, matching footprint, real DRC snapshots and regression tests |
 
 Edit the shared skill once. A DeepSeek catalog request reads its packaged YAML frontmatter. Loading it resolves the Markdown body and the absolute resource directory from the installed module. The provider registers at the bundled-skill priority, allowing project-specific skills of the same name to take precedence. Cordis owns registration cleanup. [Harness provider contract](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/subsystems/skills.md)
@@ -34,4 +35,6 @@ To inspect what a DeepSeek package will contain, run `npm pack --dry-run`. To ex
 
 Version 0.1.0 targets the DeepSeek Harness 0.2 skill-provider API beginning with 0.2.2-rc.5. The release checks used KiCad 10.0.8, Codex CLI 0.177.1, Claude Code 2.1.346, and DeepSeek Harness 0.2.2-rc.5. The included sample boards use KiCad 10's native format.
 
-For a release, keep the npm package version and both plugin manifests in sync, update the tag in installation examples, run the tests, and verify the tagged GitHub archive in a fresh profile. For a bug report, include the host and KiCad versions, the install method, the command and its exit code. A reduced example with the affected net or geometry usually makes a routing issue reproducible.
+For a release, keep the npm package version and both plugin manifests in sync, update the tag in installation examples, run the tests, and verify the tagged GitHub archive in a fresh profile. Once the tag is published, add its full commit SHA to the Discover index on `main`. Keeping the index update in a subsequent commit allows it to point at the exact release it describes.
+
+For a bug report, include the host and KiCad versions, the install method, the command and its exit code. A reduced example with the affected net or geometry usually makes a routing issue reproducible.

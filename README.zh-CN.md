@@ -12,7 +12,7 @@
 | Claude Code | `claude plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`claude plugin install kicad-routing@kicad-guided-routing` | `/kicad-routing:kicad-guided-routing` |
 | DeepSeek Harness | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.1.0.tar.gz` | 启动 `dsh web`，告诉助手“请使用 kicad-guided-routing 技能”。 |
 
-安装后开启新会话。DeepSeek 的安装和启动应使用同一个 profile。本地安装、升级、卸载及故障排查见[安装手册](docs/installation.md)。
+安装后开启新会话。DeepSeek 也可以通过可视化界面的 **Discover** 安装。在 Plugins 中启用 **Custom plugin indexes**，选择 **Add index source**，粘贴下方索引链接，再选择插件。安装和启动应使用同一个 profile。[DeepSeek 插件索引](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/deepseek.json) · [安装手册](docs/installation.md)
 
 ## 试一下
 

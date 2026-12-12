@@ -39,6 +39,18 @@ For a local trial, start `claude --plugin-dir /absolute/path/to/kicad-guided-rou
 
 This is a native Cordis plugin. Its bundle registers a provider with the Harness `skills` service. Opening the skill gives the assistant its Markdown instructions and the installed directory containing the references and scripts. The plugin uses the host's existing editor or shell capabilities for board operations. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Harness skills subsystem](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/subsystems/skills.md)
 
+### Install in the web interface
+
+1. Open **Plugins** and enable **Custom plugin indexes** under experimental plugins.
+2. Choose **Discover → Add index source**. Paste the URL below.
+3. Open **Guided PCB Routing in KiCad**, check the version and source shown on the card, then select **Install**. The index points to the exact Git commit for each release. [Harness plugin index guide](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/user/guide/plugin-market.md)
+
+```text
+https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/deepseek.json
+```
+
+### Install in a terminal
+
 ```sh
 dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.1.0.tar.gz
 dsh --profile web --dump-config
