@@ -1,0 +1,20 @@
+{
+  "name": "@magica-chen/dsh-plugin-kicad-guided-routing",
+  "version": "0.1.0",
+  "description": "A DeepSeek Harness skill provider for guided PCB routing and verification in KiCad.",
+  "type": "module",
+  "main": "./deepseek/index.js",
+  "exports": {
+    ".": "./deepseek/index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "engines": { "node": ">=22", "dsh": ">=0.2.2-rc.5 <0.3.0" },
+  "files": ["deepseek/", "plugin/skills/", "cordis.patch.yml", "docs/", "examples/", "README.zh-CN.md"],
+  "scripts": { "test": "node --test tests/deepseek.test.mjs" },
+  "dependencies": { "yaml": "^2.9.1" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Magica-Chen/kicad-guided-routing.git" },
+  "keywords": ["dsh-plugin", "kicad", "pcb", "agent-skills", "cordis"]
+}

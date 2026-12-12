@@ -1,0 +1,11 @@
+{
+  "name": "kicad-guided-routing",
+  "owner": { "name": "Magica-Chen" },
+  "plugins": [
+    {
+      "name": "kicad-routing",
+      "source": "./plugin",
+      "description": "Route placed boards in KiCad and verify both copper-pour checkpoints."
+    }
+  ]
+}

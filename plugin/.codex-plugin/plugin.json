@@ -1,0 +1,11 @@
+{
+  "name": "kicad-routing",
+  "version": "0.1.0",
+  "description": "Guided KiCad routing and independent checks for a placed PCB.",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "KiCad Guided Routing",
+    "shortDescription": "Route placed boards and verify copper before and after pours"
+  }
+}

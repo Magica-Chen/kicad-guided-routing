@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.py[cod]
+*.tgz
+*.kicad_prl
+*.lck
+fp-info-cache
+*-backups/

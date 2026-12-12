@@ -1,0 +1,4 @@
+interface:
+  display_name: "Guided PCB Routing in KiCad"
+  short_description: "Route placed boards and verify copper before and after pours"
+  default_prompt: "Use $kicad-guided-routing to route this placed board in KiCad and verify the result."

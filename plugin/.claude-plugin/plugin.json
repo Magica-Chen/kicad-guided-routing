@@ -1,0 +1,8 @@
+{
+  "name": "kicad-routing",
+  "version": "0.1.0",
+  "description": "Guided KiCad routing and independent checks for a placed PCB.",
+  "author": { "name": "Magica-Chen" },
+  "repository": "https://github.com/Magica-Chen/kicad-guided-routing",
+  "license": "MIT"
+}
