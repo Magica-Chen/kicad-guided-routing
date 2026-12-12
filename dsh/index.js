@@ -9,7 +9,7 @@ export const inject = ['skills'];
 const skillName = 'kicad-guided-routing';
 const skillFile = fileURLToPath(new URL('../plugin/skills/kicad-guided-routing/SKILL.md', import.meta.url));
 const resourceBase = { kind: 'directory', path: dirname(skillFile).split(sep).join('/') };
-// The DeepSeek Harness 0.2 skill registry reserves rank 600 for packaged skills.
+// The dsh 0.2 skill registry reserves rank 600 for packaged skills.
 const bundledRank = 600;
 
 async function readSkill(signal) {

@@ -4,7 +4,7 @@
 
 Give your coding assistant a placed PCB and a set of routing rules. This plugin guides it through choosing tracks and vias, checking connectivity in KiCad, and verifying the copper pour. It works with native KiCad boards and Altium boards imported into KiCad.
 
-Codex, Claude Code and DeepSeek Harness load the same routing instructions. The included Python tools also work directly from a terminal. They read boards and DRC reports. For routing edits, the assistant needs access to your chosen KiCad editor or board API.
+Codex, Claude Code and `dsh` (DeepSeek Harness) load the same routing instructions. The included Python tools also work directly from a terminal. They read boards and DRC reports. For routing edits, the assistant needs access to your chosen KiCad editor or board API.
 
 ## Install
 
@@ -12,9 +12,9 @@ Codex, Claude Code and DeepSeek Harness load the same routing instructions. The 
 | --- | --- | --- |
 | Codex | `codex plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`codex plugin add kicad-routing@kicad-guided-routing` | `$kicad-guided-routing` |
 | Claude Code | `claude plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`claude plugin install kicad-routing@kicad-guided-routing` | `/kicad-routing:kicad-guided-routing` |
-| DeepSeek Harness | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.1.0.tar.gz` | Start the installed profile and ask it to use `kicad-guided-routing`. |
+| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.1.1.tar.gz` | Start the installed profile and ask it to use `kicad-guided-routing`. |
 
-Start a new session after installing. DeepSeek users can also install from the **Discover** tab using the public plugin index. The installation guide covers the web interface, local checkouts, updates, and removal. [Installation guide](docs/installation.md#deepseek-harness) · [DeepSeek plugin index](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/deepseek.json)
+Start a new session after installing. In `dsh`, you can also install from the **Discover** tab using the public plugin index. The installation guide covers the web interface, local checkouts, updates, and removal. [Installation guide](docs/installation.md#dsh) · [dsh plugin index](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/dsh.json)
 
 ## Try it on two test points
 
@@ -37,7 +37,7 @@ Supply the widths, return nets and pour regions for **your** board. Name any net
 
 - For placement preservation, connector pad repairs, manual channel planning and DRC interpretation, see [Import and routing](plugin/skills/kicad-guided-routing/references/routing.md).
 - For a live editor, an editable Altium return file or a populated STEP assembly, see [Live KiCad and handoffs](plugin/skills/kicad-guided-routing/references/handoffs.md).
-- For the DeepSeek provider, package layout and test commands, see [Development](docs/development.md).
+- For the `dsh` provider, package layout and test commands, see [Development](docs/development.md).
 
 The planning approach draws on PCBWorld and PCBRouteAgent. Routing jobs that prohibit autorouting use explicit, chosen geometry. [PCBWorld](https://github.com/LGAI-Research/PCBWorld) · [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent)
 

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import * as plugin from '../deepseek/index.js';
+import * as plugin from '@magica-chen/dsh-plugin-kicad-guided-routing';
 
 function getProvider() {
   let provider;
@@ -38,7 +38,7 @@ test('cancelled lookups do not poison subsequent reads', async () => {
   assert.equal((await provider.get(candidate)).name, candidate.name);
 });
 
-test('real Harness registry lists, loads and disposes the plugin', {
+test('real dsh registry lists, loads and disposes the plugin', {
   skip: !process.env.DSH_PACKAGE_JSON && 'set DSH_PACKAGE_JSON to run the native integration',
 }, async () => {
   const fromHarness = createRequire(resolve(process.env.DSH_PACKAGE_JSON));
