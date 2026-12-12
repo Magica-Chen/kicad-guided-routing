@@ -14,6 +14,16 @@
       "repository": { "url": "https://github.com/Magica-Chen/kicad-guided-routing" },
       "versions": [
         {
+          "version": "0.1.1",
+          "publishTimestamp": 1797042022,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Magica-Chen/kicad-guided-routing",
+            "commit": "2b8d3af4bc57cf0fb6b684c1b32057a8e559c8ad"
+          },
+          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+        },
+        {
           "version": "0.1.0",
           "publishTimestamp": 1797041631,
           "source": {
