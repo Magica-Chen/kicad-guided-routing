@@ -6,13 +6,23 @@
       "name": "@magica-chen/dsh-plugin-kicad-guided-routing",
       "title": { "en": "Guided PCB Routing in KiCad", "zh": "使用 KiCad 引导布线" },
       "description": {
-        "en": "Route a placed PCB and verify its connections and copper pours with KiCad.",
-        "zh": "为已完成摆放的 PCB 安排走线，并用 KiCad 检查连通性和铜区。"
+        "en": "Route placed boards in KiCad and verify copper, connectivity and editable Altium exports.",
+        "zh": "在 KiCad 中为已摆放的 PCB 布线，检查铺铜、连通性和导出的 Altium 板文件。"
       },
       "author": "Magica-Chen",
       "homepage": "https://github.com/Magica-Chen/kicad-guided-routing#readme",
       "repository": { "url": "https://github.com/Magica-Chen/kicad-guided-routing" },
       "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797164057,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Magica-Chen/kicad-guided-routing",
+            "commit": "0c4cdf572d40fc7ee6714841928ace262321e79a"
+          },
+          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+        },
         {
           "version": "0.1.1",
           "publishTimestamp": 1797042022,
