@@ -1,11 +1,11 @@
 {
   "name": "kicad-routing",
-  "version": "0.1.1",
-  "description": "Guided KiCad routing and independent checks for a placed PCB.",
+  "version": "0.2.0",
+  "description": "Guide KiCad routing and verify copper, connectivity and Altium exports.",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
     "displayName": "KiCad Guided Routing",
-    "shortDescription": "Route placed boards and verify copper before and after pours"
+    "shortDescription": "Route in KiCad, verify pours and check Altium exports"
   }
 }

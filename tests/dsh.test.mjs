@@ -23,10 +23,23 @@ test('catalog entry loads the packaged guide, references and helper scripts', as
   assert.ok(file.includes(skill.description));
   assert.ok(file.trimEnd().endsWith(skill.content.trimEnd()));
   assert.ok(skill.content.startsWith('# Guided PCB routing'));
-  for (const file of ['references/routing.md', 'references/handoffs.md', 'scripts/drc_summary.py', 'scripts/compare_layout.py']) {
+  for (const file of [
+    'references/routing.md', 'references/handoffs.md', 'references/altium-export.md',
+    'references/altium-binary-format.md', 'references/conversion-verification.md',
+    'scripts/drc_summary.py', 'scripts/compare_layout.py', 'scripts/compare_geometry.py',
+    'scripts/inspect_altium_records.py',
+  ]) {
     assert.ok((await readFile(join(skill.resourceBase.path, file))).length > 0);
   }
   assert.equal(await provider.get({ ...candidate, locator: 'elsewhere' }), undefined);
+});
+
+test('host manifests and package have the same release version', async () => {
+  const versions = await Promise.all([
+    'package.json', 'package-lock.json', 'plugin/.codex-plugin/plugin.json',
+    'plugin/.claude-plugin/plugin.json',
+  ].map(async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8')).version));
+  assert.equal(new Set(versions).size, 1);
 });
 
 test('cancelled lookups do not poison subsequent reads', async () => {

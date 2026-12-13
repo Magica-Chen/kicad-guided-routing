@@ -1,11 +1,12 @@
 {
   "name": "kicad-guided-routing",
   "owner": { "name": "Magica-Chen" },
+  "metadata": { "description": "Guided PCB routing in KiCad with independent checks for Altium exports." },
   "plugins": [
     {
       "name": "kicad-routing",
       "source": "./plugin",
-      "description": "Route placed boards in KiCad and verify both copper-pour checkpoints."
+      "description": "Route placed boards in KiCad, verify both pour checkpoints and check Altium exports."
     }
   ]
 }

@@ -15,7 +15,7 @@ def xy(point):
     return mm(point.x), mm(point.y)
 
 
-def snapshot(path, same_routing):
+def read_board(path):
     import pcbnew
 
     if not path.is_file():
@@ -23,6 +23,11 @@ def snapshot(path, same_routing):
     board = pcbnew.LoadBoard(str(path.resolve()))
     if board is None:
         raise ValueError(f"KiCad could not load {path}")
+    return board
+
+
+def snapshot_board(board, same_routing):
+    import pcbnew
 
     placements = Counter()
     landings = set()
@@ -62,9 +67,13 @@ def snapshot(path, same_routing):
                 else:
                     tracks[common] += 1
             else:
-                raise ValueError(f"unsupported routing item {kind} in {path}")
+                raise ValueError(f"unsupported routing item {kind}")
         results.update({"Straight tracks": tracks, "Track arcs": arcs, "Vias": vias})
     return results, named_pad_records
+
+
+def snapshot(path, same_routing):
+    return snapshot_board(read_board(path), same_routing)
 
 
 def main():

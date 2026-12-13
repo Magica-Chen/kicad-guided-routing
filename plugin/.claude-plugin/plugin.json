@@ -1,7 +1,7 @@
 {
   "name": "kicad-routing",
-  "version": "0.1.1",
-  "description": "Guided KiCad routing and independent checks for a placed PCB.",
+  "version": "0.2.0",
+  "description": "Guide KiCad routing and verify copper, connectivity and Altium exports.",
   "author": { "name": "Magica-Chen" },
   "repository": "https://github.com/Magica-Chen/kicad-guided-routing",
   "license": "MIT"

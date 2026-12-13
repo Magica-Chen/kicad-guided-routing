@@ -10,9 +10,7 @@ Use one writer per working board. For live edits, commit the edits and save befo
 
 ## Return an editable Altium board
 
-Use a writer or Altium import workflow that supports the source version and target stackup. In Altium Designer with the KiCad Importer extension, choose **File → Import Wizard → KiCad Design Files** and save the converted board as a new `.PcbDoc`. For a board-specific native writer, retaining original library, footprint and layer records can reduce translation losses. [Altium KiCad import guide](https://www.altium.com/documentation/altium-designer/design-tools-interfacing/kicad-import)
-
-Open or freshly re-import the delivered file in a separate directory. Compare positions, face and pin nets, pad shapes and plating, track geometry and widths, via spans and drills, keepouts and actual copper fills by region. Account for an origin or axis change before measuring deviations. Check that polygons remain editable if the user needs to repour them. Read the translated rule definitions and repeat electrical checks. If validation used KiCad re-import, identify that method. Report opening or DRC in Altium only when it was actually performed.
+Use the [Altium export workflow](altium-export.md) for a requested `.PcbDoc`. Use [conversion verification](conversion-verification.md) to check a file the user already has or the final candidate from any writer.
 
 ## Deliver a populated STEP assembly
 

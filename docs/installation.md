@@ -7,10 +7,15 @@ Choose the host where you work with the board. The instructions and examples are
 | Try the saved DRC reports | Python 3 |
 | Generate DRC, import an Altium board or export STEP | KiCad with `kicad-cli`. The documented commands were tested on KiCad 10.0.8. |
 | Compare two saved layouts | Python with the `pcbnew` bindings supplied for a compatible KiCad installation |
+| Compare pad geometry, effective mask, keepouts and saved fills | Python with KiCad 10 `pcbnew` bindings. Both boards must be in KiCad format. |
+| Inspect binary Altium board records | Python with the optional `olefile` package. The inspector runs independently of KiCad. |
+| Create an editable Altium board | Access to a compatible binary writer or Altium Designer with its KiCad Importer. See [export methods](../plugin/skills/kicad-guided-routing/references/altium-export.md). |
 | Edit a PCB live | An open KiCad PCB Editor with IPC enabled and a compatible bridge or client available to the assistant |
 | Install in `dsh` | A working `dsh` profile with skill support, Node.js 22+ and pnpm available to the profile package manager |
 
 On Windows, `py -3` can replace `python3` for the report helper. For the layout helper, select an interpreter where `import pcbnew` succeeds. KiCad's Python binding and a separately installed system Python may use different interpreters.
+
+The native record inspector can use a separate Python environment. If `import olefile` fails, use `python3 -m pip install olefile` in a virtual environment of your choice. The remaining commands need no OLE reader. None of the plugins installs a converter. See [the worked commands](walkthrough.md#check-an-altium-return).
 
 ## Codex
 
@@ -52,7 +57,7 @@ https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketpl
 ### Install in a terminal
 
 ```sh
-dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.1.1.tar.gz
+dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.2.0.tar.gz
 dsh --profile web --dump-config
 dsh web
 ```
@@ -75,5 +80,7 @@ To update, repeat the add command with the desired release URL. To uninstall, ru
 | `ModuleNotFoundError: pcbnew` | Run `python3 -c "import pcbnew; print(pcbnew.GetBuildVersion())"` with the KiCad-compatible interpreter. The DRC report helper works with standard Python. |
 | A KiCad flag is unknown | Run `kicad-cli version` and the subcommand's `--help`. On an older release, perform the corresponding operation in the editor, save, and check the saved artifact. |
 | A copied board gives new library or rule warnings | Check for the matching project, custom rules, model paths and footprint table alongside the board. Preserve their relative directory layout. |
+| Geometry comparison exits 1 or 2 | Inspect the JSON for exact deltas or incomplete coverage. Check coordinate frames, unsupported pad types, unfilled zones, open board outlines and stderr before judging the export. |
+| The inspector rejects a board | Check whether the input is a supported binary board with `Board6` stream pairs. For ASCII or other revisions, use a compatible reader or Altium Designer. |
 | A live edit appears on a different board | Inspect the open document's full path and the editor instance before sending another edit. Compare the saved and live revisions before publishing. |
 | The STEP file contains only a board body | Inspect footprint model links and actual model files. Ask how to represent missing parts, and verify the populated instance count in a STEP reader. |

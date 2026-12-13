@@ -12,7 +12,7 @@ Codex, Claude Code and `dsh` (DeepSeek Harness) load the same routing instructio
 | --- | --- | --- |
 | Codex | `codex plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`codex plugin add kicad-routing@kicad-guided-routing` | `$kicad-guided-routing` |
 | Claude Code | `claude plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`claude plugin install kicad-routing@kicad-guided-routing` | `/kicad-routing:kicad-guided-routing` |
-| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.1.1.tar.gz` | Start the installed profile and ask it to use `kicad-guided-routing`. |
+| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.2.0.tar.gz` | Start the installed profile and ask it to use `kicad-guided-routing`. |
 
 Start a new session after installing. In `dsh`, you can also install from the **Discover** tab using the public plugin index. The installation guide covers the web interface, local checkouts, updates, and removal. [Installation guide](docs/installation.md#dsh) · [dsh plugin index](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/dsh.json)
 
@@ -36,8 +36,21 @@ The first command that reads a report exits **1** for the open connection. The s
 Supply the widths, return nets and pour regions for **your** board. Name any nets that should connect through a plane. If you want to approve a pour before it happens, say “wait for my approval after pre-pour DRC.”
 
 - For placement preservation, connector pad repairs, manual channel planning and DRC interpretation, see [Import and routing](plugin/skills/kicad-guided-routing/references/routing.md).
-- For a live editor, an editable Altium return file or a populated STEP assembly, see [Live KiCad and handoffs](plugin/skills/kicad-guided-routing/references/handoffs.md).
+- For a live editor or a populated STEP assembly, see [Live KiCad and handoffs](plugin/skills/kicad-guided-routing/references/handoffs.md).
 - For the `dsh` provider, package layout and test commands, see [Development](docs/development.md).
+
+## Return a board to Altium
+
+> Return the routed KiCad board as a new editable `.PcbDoc`. Preserve the original Altium components and libraries where possible. Verify pad corners, via tenting, solder mask, keepouts and actual fills. Report the native rules and DRC results with saved copper and after a test refill.
+
+The [export guide](plugin/skills/kicad-guided-routing/references/altium-export.md) helps the assistant choose a compatible writer, update a copy of a matching original, or use Altium Designer. The plugin supplies instructions and **read-only verification tools**. Creating the binary file requires a writer or Altium Designer. You can check an existing candidate without installing pcbferry or Fenolite.
+
+| Question | Tool | Requirements |
+| --- | --- | --- |
+| Which rules, classes, polygon assignments and tenting flags are stored in the file? | [inspect_altium_records.py](plugin/skills/kicad-guided-routing/scripts/inspect_altium_records.py) | Python with `olefile` for supported V6 streams |
+| Did the pad shapes, effective mask, routing, keepouts or saved pours change? | [compare_geometry.py](plugin/skills/kicad-guided-routing/scripts/compare_geometry.py) | KiCad 10 Python bindings and an independently reimported board |
+
+Start with the [example](docs/walkthrough.md#check-an-altium-return), then follow the [full verification procedure](plugin/skills/kicad-guided-routing/references/conversion-verification.md). A KiCad readback cannot prove that Altium opens, saves and repours the file correctly.
 
 The planning approach draws on PCBWorld and PCBRouteAgent. Routing jobs that prohibit autorouting use explicit, chosen geometry. [PCBWorld](https://github.com/LGAI-Research/PCBWorld) · [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent)
 
