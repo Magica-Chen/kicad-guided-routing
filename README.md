@@ -88,11 +88,12 @@ Invoke `/kicad-routing:kicad-guided-routing`.
 Already using `@magica-chen`? [Check availability and migrate first](docs/installation.md#migrate-from-the-old-package). Both package names register the same provider. Do not install both.
 
 ```sh
-# From a checkout of this revision
-dsh plugin --profile web add "file:$PWD"
+dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing
 ```
 
-After the [npm release](docs/installation.md#install-in-a-terminal), use `dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing` instead. Restart the same profile and ask it to use `kicad-guided-routing`. [Discover setup](docs/installation.md#install-in-the-web-interface)
+Restart the same profile and ask it to use `kicad-guided-routing`.
+
+[npm package](https://www.npmjs.com/package/@gauss_world/dsh-plugin-kicad-guided-routing) · [Install via Discover](docs/installation.md#install-in-the-web-interface) · [Local installation and updates](docs/installation.md#install-in-a-terminal)
 
 ## Route your board
 

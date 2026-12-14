@@ -1,17 +1,53 @@
 {
   "format": 1,
-  "title": { "en": "KiCad Guided Routing", "zh": "KiCad 引导布线" },
+  "title": {
+    "en": "KiCad Guided Routing",
+    "zh": "KiCad 引导布线"
+  },
   "plugins": [
     {
+      "name": "@gauss_world/dsh-plugin-kicad-guided-routing",
+      "title": {
+        "en": "Guided PCB Routing in KiCad",
+        "zh": "使用 KiCad 引导布线"
+      },
+      "description": {
+        "en": "A dsh skill provider for guided KiCad routing and Altium export checks.",
+        "zh": "在 KiCad 中为已摆放的 PCB 布线，检查铺铜、连通性和导出的 Altium 板文件。"
+      },
+      "author": "Magica-Chen",
+      "homepage": "https://github.com/Magica-Chen/kicad-guided-routing#readme",
+      "repository": {
+        "url": "https://github.com/Magica-Chen/kicad-guided-routing"
+      },
+      "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1797236126,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        }
+      ]
+    },
+    {
       "name": "@magica-chen/dsh-plugin-kicad-guided-routing",
-      "title": { "en": "Guided PCB Routing in KiCad (legacy Git package)", "zh": "使用 KiCad 引导布线（旧版 Git 包）" },
+      "title": {
+        "en": "Guided PCB Routing in KiCad (legacy Git package)",
+        "zh": "使用 KiCad 引导布线（旧版 Git 包）"
+      },
       "description": {
         "en": "Historical builds only. Remove this package before installing the @gauss_world npm package.",
         "zh": "仅供回退到历史版本。安装 @gauss_world 的 npm 包前，请先移除此包。"
       },
       "author": "Magica-Chen",
       "homepage": "https://github.com/Magica-Chen/kicad-guided-routing#readme",
-      "repository": { "url": "https://github.com/Magica-Chen/kicad-guided-routing" },
+      "repository": {
+        "url": "https://github.com/Magica-Chen/kicad-guided-routing"
+      },
       "versions": [
         {
           "version": "0.3.0",
@@ -21,7 +57,9 @@
             "url": "https://github.com/Magica-Chen/kicad-guided-routing",
             "commit": "a4bbda7fe3b501e0dbbcd391921d2e7109ba1453"
           },
-          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
         },
         {
           "version": "0.2.0",
@@ -31,7 +69,9 @@
             "url": "https://github.com/Magica-Chen/kicad-guided-routing",
             "commit": "0c4cdf572d40fc7ee6714841928ace262321e79a"
           },
-          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
         },
         {
           "version": "0.1.1",
@@ -41,7 +81,9 @@
             "url": "https://github.com/Magica-Chen/kicad-guided-routing",
             "commit": "2b8d3af4bc57cf0fb6b684c1b32057a8e559c8ad"
           },
-          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
         },
         {
           "version": "0.1.0",
@@ -51,7 +93,9 @@
             "url": "https://github.com/Magica-Chen/kicad-guided-routing",
             "commit": "9152d9ef15aeb9c44c9964a66063f901ab1978fc"
           },
-          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
         }
       ]
     }

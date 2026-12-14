@@ -89,11 +89,12 @@ claude plugin install kicad-routing@kicad-guided-routing
 如果已经安装 `@magica-chen` 旧包，请先[确认新包可用并按指南迁移](docs/installation.md#migrate-from-the-old-package)。两个包注册的是同一个技能，不能并装。
 
 ```sh
-# 在当前版本的源码根目录运行
-dsh plugin --profile web add "file:$PWD"
+dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing
 ```
 
-[npm 版本发布后](docs/installation.md#install-in-a-terminal)，也可改用 `dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing`。重启同一个 profile，告诉助手“请使用 kicad-guided-routing 技能”。[通过 Discover 安装](docs/installation.md#install-in-the-web-interface)
+重启同一个 profile，告诉助手“请使用 kicad-guided-routing 技能”。
+
+[npm 包](https://www.npmjs.com/package/@gauss_world/dsh-plugin-kicad-guided-routing) · [通过 Discover 安装](docs/installation.md#install-in-the-web-interface) · [本地安装与更新](docs/installation.md#install-in-a-terminal)
 
 ## 在自己的板上使用
 
