@@ -1,22 +1,39 @@
 <p align="center">
-  <a href="docs/installation.md"><img src="docs/images/kicad.png" height="23" alt="Tested with KiCad 10.0.8"></a>
-  <a href="docs/walkthrough.md"><img src="docs/images/python.png" height="23" alt="Python 3"></a>
-  <a href="LICENSE"><img src="docs/images/license.png" height="23" alt="MIT license"></a>
-  <a href="#research"><img src="docs/images/preprint.png" height="23" alt="Preprint coming soon"></a>
+  <a href="https://www.npmjs.com/package/@gauss_world/dsh-plugin-kicad-guided-routing"><img src="https://img.shields.io/npm/v/@gauss_world/dsh-plugin-kicad-guided-routing?logo=npm" height="20" alt="Latest npm version"></a>
+  <!-- Enable once npm reports monthly downloads:
+  <a href="https://www.npmjs.com/package/@gauss_world/dsh-plugin-kicad-guided-routing"><img src="https://img.shields.io/npm/dm/@gauss_world/dsh-plugin-kicad-guided-routing" height="20" alt="Monthly npm downloads"></a>
+  -->
+  <a href="https://github.com/Magica-Chen/kicad-guided-routing/stargazers"><img src="https://img.shields.io/github/stars/Magica-Chen/kicad-guided-routing?style=flat&amp;logo=github" height="20" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Magica-Chen/kicad-guided-routing" height="20" alt="Repository license"></a>
+  <a href="docs/installation.md"><img src="docs/images/kicad.png" height="20" alt="Tested with KiCad 10.0.8"></a>
+  <a href="docs/walkthrough.md"><img src="docs/images/python.png" height="20" alt="Python 3"></a>
+  <a href="#citation"><img src="docs/images/preprint.png" height="20" alt="Preprint coming soon"></a>
 </p>
 
 ![KiCad Guided Routing — front and back copper connected by through vias](docs/images/cover.webp)
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> &nbsp; | &nbsp;
-  <a href="#install">Install</a> · <a href="#replay">Replay the example</a> · <a href="#panel">Panel case study</a> · <a href="docs/development.md">Development</a>
+  <a href="#quick-start">Quick start</a> · <a href="#install">Install</a> · <a href="#research">Research</a> · <a href="#replay">Replay</a> · <a href="#panel">Panel case study</a> · <a href="#citation">Citation</a> · <a href="docs/development.md">Development</a>
 </p>
 
 # KiCad Guided Routing
 
 Give **Codex, Claude Code or DeepSeek Harness** a placed board and your routing rules. The assistant specifies each track and via. You can then check both **what KiCad saved** and **whether the board meets the rules**. Start with a KiCad project or a board imported from Altium.
 
-> **Preprint coming soon** · *LLM-Directed Explicit Geometry Routing with Closed-Loop DRC Feedback*
+## Quick start
+
+For **DeepSeek Harness**, install the [public npm package](https://www.npmjs.com/package/@gauss_world/dsh-plugin-kicad-guided-routing) in your `web` profile. If you already use `@magica-chen`, [migrate first](docs/installation.md#migrate-from-the-old-package) to avoid registering the skill twice.
+
+```sh
+dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing
+```
+
+Restart the same profile, open a session in your board directory and try a read-only check:
+
+> Use `kicad-guided-routing` to inspect my board. List the copper layers and unconnected nets. Don’t change any files.
+
+[Codex](#codex) · [Claude Code](#claude-code) · [Install via Discover](docs/installation.md#install-in-the-web-interface) · [Prerequisites](docs/installation.md)
 
 ## Research
 
@@ -85,15 +102,7 @@ Invoke `/kicad-routing:kicad-guided-routing`.
 
 ### DeepSeek Harness
 
-Already using `@magica-chen`? [Check availability and migrate first](docs/installation.md#migrate-from-the-old-package). Both package names register the same provider. Do not install both.
-
-```sh
-dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing
-```
-
-Restart the same profile and ask it to use `kicad-guided-routing`.
-
-[npm package](https://www.npmjs.com/package/@gauss_world/dsh-plugin-kicad-guided-routing) · [Install via Discover](docs/installation.md#install-in-the-web-interface) · [Local installation and updates](docs/installation.md#install-in-a-terminal)
+Use the [npm quick start](#quick-start) or [install through Discover](docs/installation.md#install-in-the-web-interface). The [terminal guide](docs/installation.md#install-in-a-terminal) covers local checkouts, headless profiles and updates.
 
 ## Route your board
 
@@ -104,5 +113,13 @@ Replace these example constraints with your own widths, net names and pour regio
 For an editable Altium return, use a separate compatible writer or Altium Designer. The plugin supplies [export guidance](plugin/skills/kicad-guided-routing/references/altium-export.md) and [read-only checks](plugin/skills/kicad-guided-routing/references/conversion-verification.md). A KiCad reimport does not replace native Altium verification.
 
 [Import and routing](plugin/skills/kicad-guided-routing/references/routing.md) · [Live KiCad and STEP](plugin/skills/kicad-guided-routing/references/handoffs.md) · [Altium walkthrough](docs/walkthrough.md#check-an-altium-return) · [Development](docs/development.md)
+
+## Citation
+
+If you use this software in your research, cite [KiCad Guided Routing](https://github.com/Magica-Chen/kicad-guided-routing) and include the release tag or commit you used. For example, the [first npm release](https://github.com/Magica-Chen/kicad-guided-routing/tree/npm-v0.3.0) uses the tag `npm-v0.3.0`.
+
+**Forthcoming preprint:** *LLM-Directed Explicit Geometry Routing with Closed-Loop DRC Feedback*. A link and BibTeX entry will be added here when the preprint is public.
+
+## Acknowledgments and license
 
 The planning and feedback approach draws on [PCBWorld](https://github.com/LGAI-Research/PCBWorld) and [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent). Released under the [MIT License](LICENSE).
