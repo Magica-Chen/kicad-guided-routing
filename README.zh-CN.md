@@ -4,7 +4,7 @@
 
 这个插件让 Codex、Claude Code 和 `dsh` 使用同一份布线指南。适用于已经完成器件摆放的 KiCad 板，也适用于从 Altium 导入的项目。助手按网络选择铜层、拐点和过孔，在铺铜前后分别检查 DRC、未连接项和分区地网。禁止自动布线时，助手必须事先指定完整路径，不得调用或自编寻路器，也不得让交互引擎自行绕障或推线。脚本只将给定坐标写入**新板**，不覆盖源板。几何一致性和原生 DRC 须分别验证；二者都不能证明计划的来源。技能本身不是运行时沙箱。
 
-**源码版 0.3.0** 新增[双层交叉布线示例](examples/crossing/README.md)与[显式计划 API](plugin/skills/kicad-guided-routing/references/explicit-plans.md)。下表 `dsh` 命令安装的是已发布的 0.2.0；使用新工具请按[本地源码安装说明](docs/installation.md#dsh)操作。
+**v0.3.0 新增**[显式计划 API](plugin/skills/kicad-guided-routing/references/explicit-plans.md)，可按指定坐标写入并核对走线和过孔。[双层交叉布线示例](examples/crossing/README.md)演示如何定位 DRC 冲突并验证修订后的计划。
 
 ## 安装
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Codex | `codex plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`codex plugin add kicad-routing@kicad-guided-routing` | `$kicad-guided-routing` |
 | Claude Code | `claude plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`claude plugin install kicad-routing@kicad-guided-routing` | `/kicad-routing:kicad-guided-routing` |
-| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.2.0.tar.gz` | 启动 `dsh web`，告诉助手“请使用 kicad-guided-routing 技能”。 |
+| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.3.0.tar.gz` | 启动 `dsh web`，告诉助手“请使用 kicad-guided-routing 技能”。 |
 
 安装后开启新会话。`dsh` 也可以通过可视化界面的 **Discover** 安装。在 Plugins 中启用 **Custom plugin indexes**，选择 **Add index source**，粘贴下方索引链接，再选择插件。安装和启动应使用同一个 profile。[dsh 插件索引](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/dsh.json) · [安装手册](docs/installation.md)
 
