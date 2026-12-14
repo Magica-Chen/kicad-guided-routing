@@ -1,6 +1,6 @@
 {
   "name": "@magica-chen/dsh-plugin-kicad-guided-routing",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A dsh skill provider for guided KiCad routing and Altium export checks.",
   "type": "module",
   "main": "./dsh/index.js",

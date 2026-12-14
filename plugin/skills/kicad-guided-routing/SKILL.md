@@ -7,6 +7,15 @@ description: "Route a placed KiCad or imported Altium PCB using explicit tracks 
 
 For Altium export or verification of a returned `.PcbDoc`, start at [Return to Altium](#return-to-altium) with the saved board. For routing, start from the placed board and its netlist. Use the user's constraints for placement, trace width, clearance, layer use and copper pours. A request to use PCBWorld or PCBRouteAgent *ideas* can be fulfilled by planning channels and using local feedback. When autorouting is prohibited, choose each path explicitly. Limit EDA Agent or other integrations to inspection, explicit edits, verification and export.
 
+## Strict no-autorouting mode
+
+When the user forbids autorouting, **the assistant must decide every path**. This applies to the whole job, including helpers, delegates, templates and recovery. Record the net, ordered endpoints and bends, width, layer, via centers, spans, diameters and drills before writing. A corridor or target is not a route.
+
+- Do not run or implement automatic routing: Freerouting, A*, Dijkstra, Lee/maze, grid or graph path search, PathFinder or negotiated congestion, automatic rip-up and reroute, candidate enumeration/ranking or obstacle-driven detours. Calling a search routine a geometry helper changes nothing.
+- Do not let an interactive router (including KiCad PNS) walk around, shove, snap, smooth, merge or silently complete geometry. If the available interface cannot apply the declared primitives unchanged, stop and report the limitation. Never weaken rules to get a pass.
+- Scripts may inspect, expand a **fixed** template, apply exact coordinates, compare, check and report. No script may select a path, even from prewritten alternatives. The assistant chooses each revision from the findings. Save both the rejected and revised plans; retry from the last accepted baseline, not on top of a rejected attempt.
+- Compare the saved result with the plan **and** run KiCad DRC. Matching geometry is not a DRC pass and does not establish how the plan was authored. Preserve tool records; this skill is guidance, not a sandbox.
+
 ## Establish a baseline
 
 - Start from a recoverable source. When a backup is requested, make it before the first edit, include the original schematic, PCB, project and local libraries, and verify its contents against the originals. Import or edit in a separate working directory.
@@ -16,7 +25,7 @@ For Altium export or verification of a returned `.PcbDoc`, start at [Return to A
 
 ## Route in groups
 
-Identify repeating local connections, buses, supplies and interface escapes. Reserve the tight passages first. Pick a net, endpoints, layer, bends and via locations. Write those explicit primitives in the editor or with a compatible board API. Check the group, keep the legal geometry and revisit the conflict coordinates. Use the worked two-layer example when planning a dense board. [Import and routing techniques](references/routing.md)
+Reserve tight passages, supplies and returns before committing short branches. Plan handoffs between groups and keep one board writer. See [import, fan-out and two-layer planning](references/routing.md) for priorities, repeated cells and return-path review. Use [explicit plans and DRC feedback](references/explicit-plans.md) to inspect pads, write a new candidate, audit it against the saved plan and extract conflict geometry. Stop for a real constraint conflict or repeated non-progress rather than switching to a router.
 
 ## Verify before and after filling
 
@@ -28,6 +37,6 @@ The routing reference includes the DRC commands and helpers for comparing snapsh
 
 ## Return to Altium
 
-Only export when requested. Follow [Altium export](references/altium-export.md) to choose a compatible writer, a source-preserving update or the Altium Import Wizard. For native binary records, see [Altium binary format](references/altium-binary-format.md). The included scripts are read-only.
+Only export when requested. Follow [Altium export](references/altium-export.md) to choose a compatible writer, a source-preserving update or the Altium Import Wizard. For native binary records, see [Altium binary format](references/altium-binary-format.md). The Altium verification scripts are read-only; the KiCad plan writer is not an Altium converter.
 
 For an existing candidate or after writing a new file, follow [conversion verification](references/conversion-verification.md). Check the actual saved file against the routed source, including pad corners, solder mask, keepouts, stored rules and the DRC results before and after a test refill. Report losses and distinguish KiCad readback from testing in Altium Designer.

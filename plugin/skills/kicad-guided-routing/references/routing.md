@@ -31,6 +31,34 @@ through via at (20,14) → F.Cu to J1.3 at (22,14)
 
 Resolve the pad IDs against the board, including duplicate pad numbers on one footprint. Check the full copper width along the selected path, the via annulus on the layers it spans, board-edge and hole clearances, and applicable keepouts. Two parallel 0.254 mm and 0.508 mm tracks need at least **0.635 mm between centerlines** for a 0.254 mm edge clearance. Keep a blocked stroke out of the working board until its replacement is ready. Record the net, layer, obstructing item and coordinates. Adjust the local bend, lane or via and retry. Split a same-net track at a branch landing when needed for KiCad to recognize the junction.
 
+## Two layers: assign space before drawing
+
+1. Inventory the actual netlist, pin faces, keepouts, locked routes, class overrides, high-current loops, impedance and length constraints. Record which nets can use a plane and which must already connect before fill. Ask about unresolved constraints; a width alone is not a current rating.
+2. Mark bottlenecks such as a one-track gate between drills. Budget widths **and** both edge gaps. Parallel lines require center distance `(w1 + w2)/2 + clearance`; a via next to a line uses the via diameter in place of one width. Check hole rules separately. Reserve power/return pairs, long buses and critical exits before a repeated local branch consumes their only passage.
+3. Pick preferred directions, for example front horizontal and back vertical for crossing buses. Reverse if the pad field warrants it. Allow local exceptions to avoid extra vias. Route a representative short cell, then check net mapping, side, rotation, repeated pins and obstacles at every copy. Do not infer the side or swap nets from a mirror transform.
+4. Work from constrained connector escapes out to the agreed lanes. Complete the reserved trunks, then connect matrix branches and remaining point-to-point nets. Check each group against **all** accepted groups. Preserve what passes. On a conflict revise only declared coordinates from the last accepted baseline. If those edits cannot solve it, reconsider the channel assignment rather than asking a script to pick a detour.
+
+### Example: staggered four-pin breakout
+
+Suppose front SMD centers are `(10,10)`, `(11,10)`, `(12,10)`, `(13,10)` mm, land size 0.5 × 1.2 mm. The four nets run to back-layer lanes at the same x. Explicitly choose the following four front vertical segments, each followed by a 0.6/0.3 mm through via and a back vertical segment. No path between via sites is implied.
+
+| Pin | Net | Via center (mm) | Back handoff (mm) |
+| --- | --- | --- | --- |
+| J1.1 | A | (10,12) | (10,17) |
+| J1.2 | B | (11,13) | (11,17) |
+| J1.3 | C | (12,12) | (12,17) |
+| J1.4 | D | (13,13) | (13,17) |
+
+At 0.254 mm signal width and 0.254 mm clearance, adjacent via-to-track center spacing must be at least 0.681 mm. The 1 mm lane pitch clears that local test, not every rule. Check actual pads, board boundaries, drills and fan-out against the board rules. Inspect via tenting and return-current continuity separately. The example is not a universal connector footprint.
+
+### Multiple planners, one writer
+
+Give each planner a baseline hash, owned nets or bounded region, reserved lanes, allowed layers, forbidden areas and exact interface pins. Handoffs include net, x/y in board mm, layer, width and who owns each via. For example, the breakout owner ends `B` at `(11,17)` on `B.Cu`, width `0.254`; only that owner writes the via at `(11,13)`. Another owner starts at `(11,17)` without a via. Exchange plan files, not independently modified boards. Reject stale baselines or mismatched handoffs. One integrator checks endpoints, merges **declared** primitives, audits the saved board and runs whole-board DRC. Assign any conflict to its owner for a new plan.
+
+### Quality beyond the error count
+
+Record errors, opens, warning categories, exclusions and disabled rules separately. Measure per-net and per-layer centerline length, via count and actual width distribution; flag unnecessary stubs, neck-downs, excessive transitions and detours for human review. Do not let a score choose a route. Inspect both sides of signal layer changes for a nearby return path on the correct domain. After filling, check for broken return corridors, slots under a signal, islands, narrow copper necks and inadequate thermal connections. Never join isolated returns to fix a missing reference. DRC does not establish EMC, impedance, power integrity or production readiness.
+
 ## Check the saved stages
 
 Use separate directories for the pre-pour and post-pour projects. On KiCad 10, the first command inspects the routed board as saved. The second refills and writes the board in the **post-pour working copy**, after the intended zones have been defined. Check the local CLI help on another release. [KiCad DRC options](https://docs.kicad.org/10.0/en/cli/cli.html#_pcb_drc)

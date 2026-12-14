@@ -2,7 +2,9 @@
 
 [English](README.md)
 
-这个插件让 Codex、Claude Code 和 `dsh` 使用同一份布线指南。适用于已经完成器件摆放的 KiCad 板，也适用于从 Altium 导入的项目。助手按网络选择铜层、拐点和过孔，在铺铜前后分别检查 DRC、未连接项和分区地网。实际编辑需要可用的 KiCad 编辑器或板级 API。随包的四个 Python 工具可单独用于只读验证。
+这个插件让 Codex、Claude Code 和 `dsh` 使用同一份布线指南。适用于已经完成器件摆放的 KiCad 板，也适用于从 Altium 导入的项目。助手按网络选择铜层、拐点和过孔，在铺铜前后分别检查 DRC、未连接项和分区地网。禁止自动布线时，助手必须事先指定完整路径，不得调用或自编寻路器，也不得让交互引擎自行绕障或推线。脚本只将给定坐标写入**新板**，不覆盖源板。几何一致性和原生 DRC 须分别验证；二者都不能证明计划的来源。技能本身不是运行时沙箱。
+
+**源码版 0.3.0** 新增[双层交叉布线示例](examples/crossing/README.md)与[显式计划 API](plugin/skills/kicad-guided-routing/references/explicit-plans.md)。下表 `dsh` 命令安装的是已发布的 0.2.0；使用新工具请按[本地源码安装说明](docs/installation.md#dsh)操作。
 
 ## 安装
 
@@ -35,7 +37,7 @@ python3 plugin/skills/kicad-guided-routing/scripts/drc_summary.py --require-all 
 
 > 请将已布线的 KiCad 板导出为新的可编辑 `.PcbDoc` 文件。尽量沿用原 Altium 板的器件和库关联。核对焊盘倒角、过孔盖油、阻焊开窗、禁布区和实际铺铜，报告文件中保存的设计规则，以及重新铺铜前后的 DRC 结果。
 
-[导出指南](plugin/skills/kicad-guided-routing/references/altium-export.md)介绍如何在原 Altium 板副本上更新布线、从 KiCad 项目生成新板，或使用 Altium 导入向导。插件提供操作指南和只读检查工具。生成新文件需要兼容的写入程序或 Altium Designer。核对已有文件无需安装 pcbferry 或 Fenolite。
+[导出指南](plugin/skills/kicad-guided-routing/references/altium-export.md)介绍如何在原 Altium 板副本上更新布线、从 KiCad 项目生成新板，或使用 Altium 导入向导。针对 Altium，插件提供操作指南和只读检查工具。生成新文件需要另备兼容的写入程序或 Altium Designer。核对已有文件无需安装 pcbferry 或 Fenolite。
 
 - [原生记录检查](plugin/skills/kicad-guided-routing/references/altium-binary-format.md)使用 Python 和 `olefile` 读取支持的 V6 格式记录，检查网络类、线宽和间距规则、铜区归属及过孔盖油标志。
 - [独立验证](plugin/skills/kicad-guided-routing/references/conversion-verification.md)使用 KiCad 10 的 `pcbnew` 模块比较原板与回读板，覆盖焊盘、阻焊、走线、封装内禁布区和实际铺铜。回读结果与 Altium Designer 原生 DRC 分开报告。[命令示例](docs/walkthrough.md#check-an-altium-return)

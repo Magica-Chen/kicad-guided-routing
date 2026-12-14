@@ -1,0 +1,25 @@
+{
+  "meta": {"filename": "crossing.kicad_pro", "version": 1},
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.254,
+        "min_track_width": 0.254,
+        "min_hole_clearance": 0.254,
+        "min_copper_edge_clearance": 0.4,
+        "min_via_diameter": 0.6,
+        "min_through_hole_diameter": 0.3,
+        "min_via_annular_width": 0.15
+      },
+      "drc_exclusions": []
+    }
+  },
+  "net_settings": {
+    "meta": {"version": 4},
+    "classes": [
+      {"name": "Default", "clearance": 0.254, "track_width": 0.254, "priority": 2147483647},
+      {"name": "Power", "clearance": 0.254, "track_width": 0.508, "priority": 0}
+    ],
+    "netclass_assignments": {"PWR": ["Power"], "GND": ["Power"]}
+  }
+}

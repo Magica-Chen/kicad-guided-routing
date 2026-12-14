@@ -27,7 +27,9 @@ test('catalog entry loads the packaged guide, references and helper scripts', as
     'references/routing.md', 'references/handoffs.md', 'references/altium-export.md',
     'references/altium-binary-format.md', 'references/conversion-verification.md',
     'scripts/drc_summary.py', 'scripts/compare_layout.py', 'scripts/compare_geometry.py',
-    'scripts/inspect_altium_records.py',
+    'scripts/inspect_altium_records.py', 'references/explicit-plans.md',
+    'scripts/explicit_geometry.py', 'scripts/board_inspector.py',
+    'scripts/audit_plan.py', 'scripts/conflict_report.py',
   ]) {
     assert.ok((await readFile(join(skill.resourceBase.path, file))).length > 0);
   }

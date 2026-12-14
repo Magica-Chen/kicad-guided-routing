@@ -6,6 +6,7 @@ Choose the host where you work with the board. The instructions and examples are
 | --- | --- |
 | Try the saved DRC reports | Python 3 |
 | Generate DRC, import an Altium board or export STEP | KiCad with `kicad-cli`. The documented commands were tested on KiCad 10.0.8. |
+| Inspect or audit explicit plans; write a new board | Source checkout, Python with KiCad 10 `pcbnew`; for the writer, a destination filesystem supporting hard links. See [plan workflow](../plugin/skills/kicad-guided-routing/references/explicit-plans.md). |
 | Compare two saved layouts | Python with the `pcbnew` bindings supplied for a compatible KiCad installation |
 | Compare pad geometry, effective mask, keepouts and saved fills | Python with KiCad 10 `pcbnew` bindings. Both boards must be in KiCad format. |
 | Inspect binary Altium board records | Python with the optional `olefile` package. The inspector runs independently of KiCad. |
@@ -55,6 +56,8 @@ https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketpl
 ```
 
 ### Install in a terminal
+
+The tag below is the previous release. For the 0.3.0 source tools use the checkout command further down; a Git commit does not update existing installations or the Discover index.
 
 ```sh
 dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.2.0.tar.gz

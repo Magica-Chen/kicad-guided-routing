@@ -26,22 +26,25 @@ def read_board(path):
     return board
 
 
-def snapshot_board(board, same_routing):
+def snapshot_board(board, same_routing, *, integer_nm=False):
     import pcbnew
 
+    # The plan auditor compares native integers. Existing reports use millimetres.
+    length = int if integer_nm else mm
+    point = tuple if integer_nm else xy
     placements = Counter()
     landings = set()
     named_pad_records = 0
     for footprint in board.GetFootprints():
         ref = footprint.GetReference()
-        origin = xy(footprint.GetPosition())
+        origin = point(footprint.GetPosition())
         side = pcbnew.LayerName(footprint.GetLayer())
         angle = round(footprint.GetOrientation().AsDegrees(), 8) % 360
         placements[(ref, footprint.GetValue(), origin, side, angle)] += 1
         for pad in footprint.Pads():
             if pad.GetNetname():
                 named_pad_records += 1
-                landings.add((ref, origin, side, pad.GetNumber(), pad.GetNetname(), xy(pad.GetPosition())))
+                landings.add((ref, origin, side, pad.GetNumber(), pad.GetNetname(), point(pad.GetPosition())))
 
     results = {"Placed footprints": placements, "Named pad locations": Counter(landings)}
     if same_routing:
@@ -54,16 +57,16 @@ def snapshot_board(board, same_routing):
             if kind == "PCB_VIA":
                 span = pcbnew.LayerName(item.TopLayer()), pcbnew.LayerName(item.BottomLayer())
                 diameters = tuple(
-                    (pcbnew.LayerName(layer), mm(item.GetWidth(layer)))
+                    (pcbnew.LayerName(layer), length(item.GetWidth(layer)))
                     for layer in layers if item.IsOnLayer(layer)
                 )
-                vias[(net, xy(item.GetPosition()), span, int(item.GetViaType()),
-                      mm(item.GetDrillValue()), diameters)] += 1
+                vias[(net, point(item.GetPosition()), span, int(item.GetViaType()),
+                      length(item.GetDrillValue()), diameters)] += 1
             elif kind in {"PCB_TRACK", "PCB_ARC"}:
-                ends = tuple(sorted((xy(item.GetStart()), xy(item.GetEnd()))))
-                common = (net, pcbnew.LayerName(item.GetLayer()), mm(item.GetWidth()), ends)
+                ends = tuple(sorted((point(item.GetStart()), point(item.GetEnd()))))
+                common = (net, pcbnew.LayerName(item.GetLayer()), length(item.GetWidth()), ends)
                 if kind == "PCB_ARC":
-                    arcs[(*common, xy(item.GetMid()))] += 1
+                    arcs[(*common, point(item.GetMid()))] += 1
                 else:
                     tracks[common] += 1
             else:

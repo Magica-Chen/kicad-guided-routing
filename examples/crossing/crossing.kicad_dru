@@ -1,0 +1,3 @@
+(version 1)
+(rule "Signal trace" (condition "A.NetClass == 'Default'") (constraint track_width (min 0.254mm) (max 0.254mm)))
+(rule "Power trace" (condition "A.NetClass == 'Power'") (constraint track_width (min 0.508mm) (max 0.508mm)))

@@ -1,6 +1,6 @@
 {
   "name": "kicad-routing",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Guide KiCad routing and verify copper, connectivity and Altium exports.",
   "license": "MIT",
   "skills": "./skills/",

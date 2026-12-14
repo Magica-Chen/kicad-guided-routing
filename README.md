@@ -4,7 +4,9 @@
 
 Give your coding assistant a placed PCB and a set of routing rules. This plugin guides it through choosing tracks and vias, checking connectivity in KiCad, and verifying the copper pour. It works with native KiCad boards and Altium boards imported into KiCad.
 
-Codex, Claude Code and `dsh` (DeepSeek Harness) load the same routing instructions. The included Python tools also work directly from a terminal. They read boards and DRC reports. For routing edits, the assistant needs access to your chosen KiCad editor or board API.
+Codex, Claude Code and `dsh` (DeepSeek Harness) load the same instructions. In strict mode the assistant specifies each bend and via. The writer adds those coordinates to a **new** board; it never searches for a path or resolves a collision. Compare the result to the plan and run native KiCad DRC separately. Neither check proves how the plan was produced. The skill is not a sandbox.
+
+**Source checkout (0.3.0):** try the [two-layer crossing](examples/crossing/README.md) and [plan API](plugin/skills/kicad-guided-routing/references/explicit-plans.md). The tagged `dsh` installer below is for the previous release (0.2.0); use the [local checkout](docs/installation.md#dsh) for these new tools.
 
 ## Install
 
@@ -43,7 +45,7 @@ Supply the widths, return nets and pour regions for **your** board. Name any net
 
 > Return the routed KiCad board as a new editable `.PcbDoc`. Preserve the original Altium components and libraries where possible. Verify pad corners, via tenting, solder mask, keepouts and actual fills. Report the native rules and DRC results with saved copper and after a test refill.
 
-The [export guide](plugin/skills/kicad-guided-routing/references/altium-export.md) helps the assistant choose a compatible writer, update a copy of a matching original, or use Altium Designer. The plugin supplies instructions and **read-only verification tools**. Creating the binary file requires a writer or Altium Designer. You can check an existing candidate without installing pcbferry or Fenolite.
+The [export guide](plugin/skills/kicad-guided-routing/references/altium-export.md) helps the assistant choose a compatible writer, update a copy of a matching original, or use Altium Designer. For Altium, the plugin supplies instructions and **read-only verification tools**. Creating the binary file requires a separate writer or Altium Designer. You can check an existing candidate without installing pcbferry or Fenolite.
 
 | Question | Tool | Requirements |
 | --- | --- | --- |
