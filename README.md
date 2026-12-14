@@ -1,59 +1,107 @@
-# Guided PCB routing in KiCad
+<p align="center">
+  <a href="docs/installation.md"><img src="docs/images/kicad.png" height="23" alt="Tested with KiCad 10.0.8"></a>
+  <a href="docs/walkthrough.md"><img src="docs/images/python.png" height="23" alt="Python 3"></a>
+  <a href="LICENSE"><img src="docs/images/license.png" height="23" alt="MIT license"></a>
+  <a href="#research"><img src="docs/images/preprint.png" height="23" alt="Preprint coming soon"></a>
+</p>
 
-[简体中文](README.zh-CN.md)
+![KiCad Guided Routing — front and back copper connected by through vias](docs/images/cover.webp)
 
-Give your coding assistant a placed PCB and a set of routing rules. This plugin guides it through choosing tracks and vias, checking connectivity in KiCad, and verifying the copper pour. It works with native KiCad boards and Altium boards imported into KiCad.
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> &nbsp; | &nbsp;
+  <a href="#install">Install</a> · <a href="#replay">Replay the example</a> · <a href="#panel">Panel case study</a> · <a href="docs/development.md">Development</a>
+</p>
 
-Codex, Claude Code and `dsh` (DeepSeek Harness) load the same instructions. In strict mode the assistant specifies each bend and via. The writer adds those coordinates to a **new** board; it never searches for a path or resolves a collision. Compare the result to the plan and run native KiCad DRC separately. Neither check proves how the plan was produced. The skill is not a sandbox.
+# KiCad Guided Routing
 
-**New in v0.3.0:** use the [explicit plan API](plugin/skills/kicad-guided-routing/references/explicit-plans.md) to write and audit tracks and vias. The [two-layer crossing example](examples/crossing/README.md) shows how to inspect a DRC conflict and verify a revised plan.
+Give **Codex, Claude Code or DeepSeek Harness** a placed board and your routing rules. The assistant specifies each track and via. You can then check both **what KiCad saved** and **whether the board meets the rules**. Start with a KiCad project or a board imported from Altium.
 
-## Install
+> **Preprint coming soon** · *LLM-Directed Explicit Geometry Routing with Closed-Loop DRC Feedback*
 
-| Assistant | Run in your terminal | Invoke in a session |
-| --- | --- | --- |
-| Codex | `codex plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`codex plugin add kicad-routing@kicad-guided-routing` | `$kicad-guided-routing` |
-| Claude Code | `claude plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`claude plugin install kicad-routing@kicad-guided-routing` | `/kicad-routing:kicad-guided-routing` |
-| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.3.0.tar.gz` | Start the installed profile and ask it to use `kicad-guided-routing`. |
+## Research
 
-Start a new session after installing. In `dsh`, you can also install from the **Discover** tab using the public plugin index. The installation guide covers the web interface, local checkouts, updates, and removal. [Installation guide](docs/installation.md#dsh) · [dsh plugin index](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/dsh.json)
+**A board can pass DRC with the wrong bend.** KiCad checks the board against its rules, not against the coordinates the assistant proposed. This skill keeps the plan so you can check both.
 
-## Try it on two test points
+![Plan every segment and via, write a new board, audit it from disk, then run KiCad DRC. Inspect mismatches; revise rule failures from the same baseline.](docs/images/method.webp)
 
-The example has two plated test points on one net. The placed board has one open connection. The routed board connects the same pads with a 0.254 mm track. You can read the saved KiCad reports with Python 3, even before installing KiCad or choosing an assistant.
+- **Plan audit:** reload the board and compare its routing primitives with the baseline plus the [explicit plan](plugin/skills/kicad-guided-routing/references/explicit-plans.md). Even splitting one straight segment into two changes the record, though the copper can look identical.
+- **Design rule check (DRC):** run native KiCad checks on the saved board. If the plan matches but a rule fails, return the affected objects to the planner. Keep the failed attempt and write the revision from the same baseline.
+
+In strict mode the assistant chooses the complete path. The writer adds front/back segments and through vias to a **new file** without path search, push-and-shove or silent repairs. Neither check establishes who authored the plan. The skill is guidance, not a sandbox.
+
+## Replay
+
+On this 38 × 28 mm board, `DATA` passes close to a power rail. The initial plan was written exactly, yet KiCad flagged **three clearance errors**: the horizontal span and both adjacent slopes. The required clearance is **0.254 mm**.
+
+![Same-scale detail of DATA above PWR. Initial gap 0.219 mm, reference 0.419 mm, model edit 0.319 mm. Only the initial plan fails.](docs/images/crossing.webp)
+
+**A and R** are the [two fixed plans in the repository](examples/crossing/README.md). The reference revision moves two bends. It passes DRC but fails the audit if you compare it to the initial plan. **T** is a separate, single model response from the paper, limited to the same two corners. It is not generated by the replay. This fixture tests plan execution, not general routing performance.
+
+From a terminal with KiCad 10 `pcbnew` and `kicad-cli` available, use a fresh output directory:
 
 ```sh
 git clone https://github.com/Magica-Chen/kicad-guided-routing.git
 cd kicad-guided-routing
-python3 plugin/skills/kicad-guided-routing/scripts/drc_summary.py --require-all examples/two-pads/placed.json
-python3 plugin/skills/kicad-guided-routing/scripts/drc_summary.py --require-all examples/two-pads/routed.json
+python3 -B examples/crossing/replay.py crossing-run
 ```
 
-The first command that reads a report exits **1** for the open connection. The second exits **0**. To regenerate the reports or check the actual board geometry, follow the [two-pad walkthrough](docs/walkthrough.md).
+Open `crossing-run/summary.json`. Expect **5 → 0 → 0** unconnected items and **0 → 3 → 0** rule errors across the baseline, attempt and revision. No model or router runs during replay. Without KiCad, use Python 3 to [read the two-pad example reports](docs/walkthrough.md).
 
-## Use it on your board
+## Panel
 
-> Back up this placed board and route a KiCad copy. Keep the component locations. Use explicit tracks and vias. For this board use 0.254 mm signals, 0.508 mm power tracks and 0.254 mm clearance. Tell me the pre-pour DRC findings and unconnected count. Then fill both faces of the main board with GND and leave the isolated connector area clear. Save the post-pour report.
+A keyboard and display panel imported from Altium retained the placement of **436 footprints**. The left view plots the saved tracks before pours; the right is a KiCad 3D render with some approximate component models.
 
-Supply the widths, return nets and pour regions for **your** board. Name any nets that should connect through a plane. If you want to approve a pour before it happens, say “wait for my approval after pre-pour DRC.”
+![Two-layer panel: 3,233 track segments and 635 vias before pouring, beside the populated top view with displays and switches.](docs/images/panel.webp)
 
-- For placement preservation, connector pad repairs, manual channel planning and DRC interpretation, see [Import and routing](plugin/skills/kicad-guided-routing/references/routing.md).
-- For a live editor or a populated STEP assembly, see [Live KiCad and handoffs](plugin/skills/kicad-guided-routing/references/handoffs.md).
-- For the `dsh` provider, package layout and test commands, see [Development](docs/development.md).
+| KiCad 10.0.8 checkpoint | Rule errors | Unconnected | Warnings |
+| --- | ---: | ---: | ---: |
+| Imported board | 52 | 499 | 486 |
+| Routed, before pours | 0 | 0 | 397 |
+| Filled, saved and reloaded | 0 | 0 | 397 |
 
-## Return a board to Altium
+This project included pad and hole corrections as well as routing. The remaining warnings concern silkscreen, text and library references. The figures illustrate one project, not a benchmark or manufacturing approval. No schematic parity check was performed. The panel design files are not distributed here.
 
-> Return the routed KiCad board as a new editable `.PcbDoc`. Preserve the original Altium components and libraries where possible. Verify pad corners, via tenting, solder mask, keepouts and actual fills. Report the native rules and DRC results with saved copper and after a test refill.
+## Install
 
-The [export guide](plugin/skills/kicad-guided-routing/references/altium-export.md) helps the assistant choose a compatible writer, update a copy of a matching original, or use Altium Designer. For Altium, the plugin supplies instructions and **read-only verification tools**. Creating the binary file requires a separate writer or Altium Designer. You can check an existing candidate without installing pcbferry or Fenolite.
+Choose one host and start a new session after installation. The [installation guide](docs/installation.md) covers prerequisites, updates and troubleshooting.
 
-| Question | Tool | Requirements |
-| --- | --- | --- |
-| Which rules, classes, polygon assignments and tenting flags are stored in the file? | [inspect_altium_records.py](plugin/skills/kicad-guided-routing/scripts/inspect_altium_records.py) | Python with `olefile` for supported V6 streams |
-| Did the pad shapes, effective mask, routing, keepouts or saved pours change? | [compare_geometry.py](plugin/skills/kicad-guided-routing/scripts/compare_geometry.py) | KiCad 10 Python bindings and an independently reimported board |
+### Codex
 
-Start with the [example](docs/walkthrough.md#check-an-altium-return), then follow the [full verification procedure](plugin/skills/kicad-guided-routing/references/conversion-verification.md). A KiCad readback cannot prove that Altium opens, saves and repours the file correctly.
+```sh
+codex plugin marketplace add Magica-Chen/kicad-guided-routing
+codex plugin add kicad-routing@kicad-guided-routing
+```
 
-The planning approach draws on PCBWorld and PCBRouteAgent. Routing jobs that prohibit autorouting use explicit, chosen geometry. [PCBWorld](https://github.com/LGAI-Research/PCBWorld) · [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent)
+Invoke `$kicad-guided-routing` in the board directory.
 
-Released under the [MIT License](LICENSE).
+### Claude Code
+
+```sh
+claude plugin marketplace add Magica-Chen/kicad-guided-routing
+claude plugin install kicad-routing@kicad-guided-routing
+```
+
+Invoke `/kicad-routing:kicad-guided-routing`.
+
+### DeepSeek Harness
+
+Already using `@magica-chen`? [Check availability and migrate first](docs/installation.md#migrate-from-the-old-package). Both package names register the same provider. Do not install both.
+
+```sh
+# From a checkout of this revision
+dsh plugin --profile web add "file:$PWD"
+```
+
+After the [npm release](docs/installation.md#install-in-a-terminal), use `dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing` instead. Restart the same profile and ask it to use `kicad-guided-routing`. [Discover setup](docs/installation.md#install-in-the-web-interface)
+
+## Route your board
+
+Replace these example constraints with your own widths, net names and pour regions:
+
+> Back up the placed board. Route a KiCad copy without moving components or using an autorouter. Use 0.254 mm signals, 0.508 mm power tracks and 0.254 mm clearance. Save the explicit plan and audit the result. Report pre-pour errors, warnings and opens, then wait for approval. After approval, pour GND on both faces of the main board, leave the isolated connector area clear and rerun DRC on the saved board.
+
+For an editable Altium return, use a separate compatible writer or Altium Designer. The plugin supplies [export guidance](plugin/skills/kicad-guided-routing/references/altium-export.md) and [read-only checks](plugin/skills/kicad-guided-routing/references/conversion-verification.md). A KiCad reimport does not replace native Altium verification.
+
+[Import and routing](plugin/skills/kicad-guided-routing/references/routing.md) · [Live KiCad and STEP](plugin/skills/kicad-guided-routing/references/handoffs.md) · [Altium walkthrough](docs/walkthrough.md#check-an-altium-return) · [Development](docs/development.md)
+
+The planning and feedback approach draws on [PCBWorld](https://github.com/LGAI-Research/PCBWorld) and [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent). Released under the [MIT License](LICENSE).

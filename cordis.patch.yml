@@ -1,3 +1,3 @@
 - insert:
     - id: kicad-guided-routing-provider
-      name: '@magica-chen/dsh-plugin-kicad-guided-routing'
+      name: '@gauss_world/dsh-plugin-kicad-guided-routing'

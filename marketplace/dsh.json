@@ -4,10 +4,10 @@
   "plugins": [
     {
       "name": "@magica-chen/dsh-plugin-kicad-guided-routing",
-      "title": { "en": "Guided PCB Routing in KiCad", "zh": "使用 KiCad 引导布线" },
+      "title": { "en": "Guided PCB Routing in KiCad (legacy Git package)", "zh": "使用 KiCad 引导布线（旧版 Git 包）" },
       "description": {
-        "en": "Route placed boards in KiCad and verify copper, connectivity and editable Altium exports.",
-        "zh": "在 KiCad 中为已摆放的 PCB 布线，检查铺铜、连通性和导出的 Altium 板文件。"
+        "en": "Historical builds only. Remove this package before installing the @gauss_world npm package.",
+        "zh": "仅供回退到历史版本。安装 @gauss_world 的 npm 包前，请先移除此包。"
       },
       "author": "Magica-Chen",
       "homepage": "https://github.com/Magica-Chen/kicad-guided-routing#readme",

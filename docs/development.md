@@ -8,7 +8,7 @@
 | `.agents/plugins/marketplace.json`, `.claude-plugin/marketplace.json` | Codex and Claude Code marketplace entries pointing to `./plugin` |
 | `plugin/.codex-plugin/`, `plugin/.claude-plugin/` | Host manifests for the installable plugin |
 | `dsh/index.js`, `cordis.patch.yml`, `package.json` | Native `dsh` provider, profile bundle and installation metadata |
-| `marketplace/dsh.json` | Public `dsh` Discover index. Each release entry points to an immutable Git commit. |
+| `marketplace/dsh.json` | Public `dsh` Discover index. New releases use exact npm versions. Legacy Git entries retain their original package name and commits. |
 | `examples/two-pads/`, `examples/crossing/`, `tests/` | Original native boards, matching footprint, real DRC snapshots, replay controls and regression tests |
 
 Edit the shared skill once. A `dsh` catalog request reads its packaged YAML frontmatter. Loading it resolves the Markdown body and the absolute resource directory from the installed module. The provider registers at the bundled-skill priority, allowing project-specific skills of the same name to take precedence. Cordis owns registration cleanup. [dsh provider contract](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/subsystems/skills.md)
@@ -39,6 +39,23 @@ To inspect what a `dsh` package will contain, run `npm pack --dry-run`. To exerc
 
 Source version 0.3.0 keeps the `dsh` 0.2 skill-provider API beginning with 0.2.2-rc.5. The previous 0.2.0 release checks used KiCad 10.0.8, Codex CLI 0.177.3, Claude Code 2.1.346, and `dsh` 0.2.2-rc.5. The included sample boards use KiCad 10's native format.
 
-For a release, keep the npm package version and both plugin manifests in sync, update the tag in installation examples, run the tests, and verify the tagged GitHub archive in a fresh profile. Once the tag is published, add its full commit SHA to the Discover index on `main`. Keeping the index update in a subsequent commit allows it to point at the exact release it describes.
+### First npm release (0.3.0)
+
+The existing Git tag `v0.3.0` belongs to `@magica-chen`. Do not move it or publish its archive to npm. Build `@gauss_world/dsh-plugin-kicad-guided-routing` from the scope migration revision, record its commit separately (for example, `npm-v0.3.0`), and run the full local tests above. Set `PYTHONDONTWRITEBYTECODE=1` or use `python3 -B` to avoid Python caches. From a clean checkout:
+
+```sh
+npm pack --ignore-scripts
+npm publish ./gauss_world-dsh-plugin-kicad-guided-routing-0.3.0.tgz --ignore-scripts --access public --dry-run
+```
+
+Check the tarball and the account with `npm whoami`. Only after approval, publish the **same tarball** by removing `--dry-run` and completing npm authentication. Verify the public `dist.integrity` against the tarball's SHA-512 and test a fresh installation before updating Discover.
+
+### Subsequent releases
+
+Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions, owner `Magica-Chen`, repository `kicad-guided-routing`, workflow `publish.yml`, environment `npm`. Protect that environment with required reviewers and restrict release tags. No npm token is needed. Keep the package, lockfile and both plugin manifests in sync. Run the full local suite with KiCad 10 and DSH first: the hosted runner skips tests for unavailable native tools. Publishing a stable GitHub Release tagged `vX.Y.Z` runs the workflow; branch pushes and prereleases do not. Check the registry before retrying a failed verification; a published version cannot be overwritten.
+
+### Discover after each npm publish
+
+Run `DSH_PACKAGE_JSON="$(npm root -g)/@deepseek-ai/dsh/package.json" npm run discover:update` from the matching source checkout. This reads the public registry timestamp and validates the generated index with DSH. Review the diff and commit `marketplace/dsh.json` to `main` separately. Never relabel the historical Git versions as npm packages.
 
 For a bug report, include the host and KiCad versions, the install method, the command and its exit code. A reduced example with the affected net or geometry usually makes a routing issue reproducible.

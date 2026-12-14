@@ -1,5 +1,9 @@
 {
-  "name": "@magica-chen/dsh-plugin-kicad-guided-routing",
+  "name": "@gauss_world/dsh-plugin-kicad-guided-routing",
+  "author": "Magica-Chen",
+  "homepage": "https://github.com/Magica-Chen/kicad-guided-routing#readme",
+  "bugs": { "url": "https://github.com/Magica-Chen/kicad-guided-routing/issues" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
   "version": "0.3.0",
   "description": "A dsh skill provider for guided KiCad routing and Altium export checks.",
   "type": "module",
@@ -12,7 +16,10 @@
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "engines": { "node": ">=22", "dsh": ">=0.2.2-rc.5 <0.3.0" },
   "files": ["dsh/", "plugin/skills/", "cordis.patch.yml", "docs/", "examples/", "README.zh-CN.md"],
-  "scripts": { "test": "node --test tests/dsh.test.mjs" },
+  "scripts": {
+    "test": "node --test tests/dsh.test.mjs",
+    "discover:update": "node scripts/update-discover.mjs"
+  },
   "dependencies": { "yaml": "^2.9.1" },
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/Magica-Chen/kicad-guided-routing.git" },

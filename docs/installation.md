@@ -45,11 +45,24 @@ For a local trial, start `claude --plugin-dir /absolute/path/to/kicad-guided-rou
 
 This is a native Cordis plugin. Its bundle registers a provider with the `dsh` skills service. Opening the skill gives the assistant its Markdown instructions and the installed directory containing the references and scripts. The plugin uses the host's existing editor or shell capabilities for board operations. [dsh project](https://github.com/deepseek-ai/deepseek-harness) · [dsh skills subsystem](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/subsystems/skills.md)
 
+### Migrate from the old package
+
+The GitHub `v0.3.0` archive and earlier releases use `@magica-chen`. The npm release uses `@gauss_world`, even at the same version number. Both register `kicad-guided-routing-provider`. **Do not install both in one profile.** Codex and Claude Code are unaffected.
+
+If the old package is installed, first confirm that the new release is available, then remove the old package from the same profile:
+
+```sh
+npm view @gauss_world/dsh-plugin-kicad-guided-routing version --registry=https://registry.npmjs.org/
+dsh plugin --profile web remove @magica-chen/dsh-plugin-kicad-guided-routing
+```
+
+Install the new package using one method below, then restart the profile. To roll back, remove the new package first and reinstall the [original GitHub archive](https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.3.0.tar.gz) with `dsh plugin --profile web add <archive-url>`.
+
 ### Install in the web interface
 
 1. Open **Plugins** and enable **Custom plugin indexes** under experimental plugins.
 2. Choose **Discover → Add index source**. Paste the URL below.
-3. Open **Guided PCB Routing in KiCad**, check the version and source shown on the card, then select **Install**. The index points to the exact Git commit for each release. [dsh plugin index guide](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/user/guide/plugin-market.md)
+3. Choose **Guided PCB Routing in KiCad** with the `@gauss_world` npm source and select **Install**. If only the legacy Git entry is listed, use the terminal instructions below instead. Historical versions remain pinned to their original commits. [dsh plugin index guide](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/docs/user/guide/plugin-market.md)
 
 ```text
 https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/dsh.json
@@ -57,10 +70,10 @@ https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketpl
 
 ### Install in a terminal
 
-The v0.3.0 archive and the 0.3.0 entry in Discover use the same source commit. To upgrade an existing installation, run the command below in the same profile and restart that profile.
+Install the public npm package in the profile you use to start `dsh`:
 
 ```sh
-dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.3.0.tar.gz
+dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing
 dsh --profile web --dump-config
 dsh web
 ```
@@ -73,7 +86,7 @@ For a checkout or downloaded source archive, run the following from the reposito
 dsh plugin --profile web add "file:$PWD"
 ```
 
-To update, repeat the add command with the desired release URL. To uninstall, run `dsh plugin --profile web remove @magica-chen/dsh-plugin-kicad-guided-routing` and restart that profile. The GitHub archive and local checkout are both installation sources.
+To update, run `dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing@latest`. To uninstall, run `dsh plugin --profile web remove @gauss_world/dsh-plugin-kicad-guided-routing`. Restart that profile after either change.
 
 ## When a command fails
 

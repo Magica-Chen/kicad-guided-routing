@@ -4,7 +4,48 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import * as plugin from '@magica-chen/dsh-plugin-kicad-guided-routing';
+import { parse } from 'yaml';
+import { addRelease } from '../scripts/update-discover.mjs';
+import * as plugin from '@gauss_world/dsh-plugin-kicad-guided-routing';
+
+test('Cordis loads this package under the exported provider id', async () => {
+  const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+  const pkg = JSON.parse(await read('package.json'));
+  const lock = JSON.parse(await read('package-lock.json'));
+  assert.equal(lock.name, pkg.name);
+  assert.equal(lock.packages[''].name, pkg.name);
+  assert.equal(lock.packages[''].version, pkg.version);
+  assert.deepEqual(parse(await read(pkg.dsh.bundle.patch)), [
+    { insert: [{ id: plugin.name, name: pkg.name }] },
+  ]);
+});
+
+test('Discover keeps historical Git builds separate from verified npm releases', async () => {
+  const read = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
+  const pkg = await read('package.json');
+  const index = await read('marketplace/dsh.json');
+  const legacy = index.plugins.find(p => p.name.startsWith('@magica-chen/'));
+  const snapshot = structuredClone(legacy);
+  assert.ok(legacy.versions.every(v => v.source.type === 'git'));
+  assert.throws(() => addRelease(index, pkg, {}), /not published/);
+  const version = '99.0.0'; // synthetic release, never written to the checked-in index
+  const candidate = { ...pkg, version };
+  const metadata = { versions: { [version]: candidate }, time: { [version]: '2026-01-01T00:00:00Z' } };
+  addRelease(index, candidate, metadata);
+  addRelease(index, candidate, metadata);
+  const current = index.plugins.find(p => p.name === pkg.name);
+  assert.equal(current.versions.filter(v => v.version === version).length, 1);
+  assert.equal(current.versions[0].publishTimestamp, 1767225600);
+  assert.deepEqual(current.versions[0].source, { type: 'npm' });
+  assert.deepEqual(index.plugins.find(p => p.name === legacy.name), snapshot);
+  if (process.env.DSH_PACKAGE_JSON) {
+    const fromDSH = createRequire(resolve(process.env.DSH_PACKAGE_JSON));
+    const api = await import(pathToFileURL(fromDSH.resolve('@deepseek-ai/dsh-plugin-market-index')).href);
+    const parsed = api.parseMarketIndex(index, 'https://example.org/dsh.json');
+    const entry = parsed.plugins.find(p => p.name === pkg.name);
+    assert.equal(api.marketInstallTarget(entry.name, entry.versions[0]).spec, `${pkg.name}@${version}`);
+  }
+});
 
 function getProvider() {
   let provider;

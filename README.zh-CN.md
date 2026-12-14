@@ -1,43 +1,108 @@
-# 使用 KiCad 引导布线
+<p align="center">
+  <a href="docs/installation.md"><img src="docs/images/kicad.png" height="23" alt="已在 KiCad 10.0.8 测试"></a>
+  <a href="docs/walkthrough.md"><img src="docs/images/python.png" height="23" alt="Python 3"></a>
+  <a href="LICENSE"><img src="docs/images/license.png" height="23" alt="MIT 许可证"></a>
+  <a href="#研究方法"><img src="docs/images/preprint.png" height="23" alt="预印本即将发布"></a>
+</p>
 
-[English](README.md)
+![KiCad Guided Routing：通过过孔连接的顶层与底层铜箔](docs/images/cover.webp)
 
-这个插件让 Codex、Claude Code 和 `dsh` 使用同一份布线指南。适用于已经完成器件摆放的 KiCad 板，也适用于从 Altium 导入的项目。助手按网络选择铜层、拐点和过孔，在铺铜前后分别检查 DRC、未连接项和分区地网。禁止自动布线时，助手必须事先指定完整路径，不得调用或自编寻路器，也不得让交互引擎自行绕障或推线。脚本只将给定坐标写入**新板**，不覆盖源板。几何一致性和原生 DRC 须分别验证；二者都不能证明计划的来源。技能本身不是运行时沙箱。
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> &nbsp; | &nbsp;
+  <a href="#安装">安装</a> · <a href="#复现实验">复现实验</a> · <a href="#面板案例">面板案例</a> · <a href="docs/development.md">开发指南</a>
+</p>
 
-**v0.3.0 新增**[显式计划 API](plugin/skills/kicad-guided-routing/references/explicit-plans.md)，可按指定坐标写入并核对走线和过孔。[双层交叉布线示例](examples/crossing/README.md)演示如何定位 DRC 冲突并验证修订后的计划。
+# KiCad 引导式布线
+
+把已完成器件布局的电路板和布线规则交给 **Codex、Claude Code 或 DeepSeek Harness**。助手逐段指定走线和过孔，你可以分别核查两件事：**落盘的走线是否与计划一致？这块板是否符合设计规则？** 支持原生 KiCad 项目和从 Altium 导入的板。
+
+> **预印本即将发布 · Preprint coming soon**<br>
+> *LLM-Directed Explicit Geometry Routing with Closed-Loop DRC Feedback*
+
+## 研究方法
+
+**拐点移错了，DRC 也可能通过。** KiCad 知道两条线至少要隔多远，却不知道助手原本要求在哪个坐标转弯。保留写入前的计划，才能在写入后检查这个差别。
+
+![助手指定路径，写入器生成副本，回读后核对计划，再运行 KiCad DRC。几何不符时停查，规则报错时从同一基线修订。](docs/images/method-zh.webp)
+
+- **几何核对**：重新打开保存的板，检查板上的走线和过孔是否恰好等于原板已有的内容加上[显式计划](plugin/skills/kicad-guided-routing/references/explicit-plans.md)。即使铜箔外观不变，把一条直线拆成两段也能查出来。
+- **设计规则检查（DRC）**：用 KiCad 原生工具检查保存的板。如果几何一致但规则报错，就把冲突对象和诊断交回助手。保留失败记录，从同一块基线板重新写入修订稿。
+
+在禁止自动布线的模式下，助手必须先确定完整路径。写入器只向**新文件**添加指定的顶层或底层线段和通孔过孔，不寻路、不推线、不自行绕障。两项检查都不能证明路径由谁设计，技能本身也不是运行时沙箱。
+
+## 复现实验
+
+在这块 38 × 28 mm 的双层示例板上，`DATA` 靠近电源线 `PWR`。初稿的每段走线都与计划一致，但 KiCad 报出 **3 个间距错误**：中间的水平段以及两端的斜线都离电源线太近。设计要求的最小间距是 **0.254 mm**。
+
+![同一比例下，初稿 A 的间距为 0.219 mm，参考修订 R 为 0.419 mm，论文模型修订 T 为 0.319 mm。只有初稿报错。](docs/images/crossing.webp)
+
+**A 和 R** 是[仓库自带的两份固定计划](examples/crossing/README.md)。参考修订只移动了两个拐点。修订后的板通过了 DRC，但如果拿初稿去核对，就会发现走线不一致。**T** 来自论文中另一次独立实验：只允许模型修改同样的两个拐点，记录它一次回答的结果。下方命令不生成 T。这个实验检验的是计划能否被准确执行，不衡量通用布线能力。
+
+在能导入 KiCad 10 `pcbnew` 且可调用 `kicad-cli` 的终端中运行，输出目录须尚不存在：
+
+```sh
+git clone https://github.com/Magica-Chen/kicad-guided-routing.git
+cd kicad-guided-routing
+python3 -B examples/crossing/replay.py crossing-run
+```
+
+查看 `crossing-run/summary.json`。从基线、初稿到参考修订，未连接项应为 **5 → 0 → 0**，规则错误应为 **0 → 3 → 0**。回放不调用模型或布线引擎。还没安装 KiCad？只用 Python 3 也能[查看双测试点示例报告](docs/walkthrough.md)。
+
+## 面板案例
+
+这块按键显示面板从 Altium 导入，布线前后 **436 个封装**的位置、面别和旋转角度保持不变。左图从铺铜前保存的板文件绘制，右图是 KiCad 装配渲染，部分器件使用近似模型。
+
+![按键显示面板：左侧为铺铜前的 3,233 段走线和 635 个过孔，右侧为装有按键和数码管的顶视图。](docs/images/panel.webp)
+
+| KiCad 10.0.8 检查阶段 | 规则错误 | 未连接项 | 警告 |
+| --- | ---: | ---: | ---: |
+| 原板导入 | 52 | 499 | 486 |
+| 完成布线，尚未铺铜 | 0 | 0 | 397 |
+| 铺铜、保存并重新打开 | 0 | 0 | 397 |
+
+项目还修正了部分焊盘和孔位，不能把全部变化归因于布线。剩余警告涉及丝印、文字和封装库引用。该项目未做原理图一致性检查，结果不代表生产验收或通用性能。仓库不附面板设计源文件。
 
 ## 安装
 
-| 工具 | 在终端运行 | 在会话中使用 |
-| --- | --- | --- |
-| Codex | `codex plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`codex plugin add kicad-routing@kicad-guided-routing` | `$kicad-guided-routing` |
-| Claude Code | `claude plugin marketplace add Magica-Chen/kicad-guided-routing`<br>`claude plugin install kicad-routing@kicad-guided-routing` | `/kicad-routing:kicad-guided-routing` |
-| `dsh` | `dsh plugin --profile web add https://github.com/Magica-Chen/kicad-guided-routing/archive/refs/tags/v0.3.0.tar.gz` | 启动 `dsh web`，告诉助手“请使用 kicad-guided-routing 技能”。 |
+选择一种使用环境，安装后开启新会话。依赖、升级和常见问题见[安装手册](docs/installation.md)。
 
-安装后开启新会话。`dsh` 也可以通过可视化界面的 **Discover** 安装。在 Plugins 中启用 **Custom plugin indexes**，选择 **Add index source**，粘贴下方索引链接，再选择插件。安装和启动应使用同一个 profile。[dsh 插件索引](https://raw.githubusercontent.com/Magica-Chen/kicad-guided-routing/main/marketplace/dsh.json) · [安装手册](docs/installation.md)
-
-## 试一下
-
-仓库附有一块原创的双测试点示例板。两个焊盘属于同一个网络，布线前有 1 个未连接项，布线后为 0。从仓库根目录运行以下命令，用普通 Python 3 即可查看随包报告。
+### Codex
 
 ```sh
-python3 plugin/skills/kicad-guided-routing/scripts/drc_summary.py --require-all examples/two-pads/placed.json
-python3 plugin/skills/kicad-guided-routing/scripts/drc_summary.py --require-all examples/two-pads/routed.json
+codex plugin marketplace add Magica-Chen/kicad-guided-routing
+codex plugin add kicad-routing@kicad-guided-routing
 ```
 
-第一条命令退出码为 1，第二条为 0。要自己生成 DRC 报告和比较前后板文件，可按[示例教程](docs/walkthrough.md)操作。
+在电路板所在目录的会话中输入 `$kicad-guided-routing`。
 
-在自己的板子上，可以给助手一段具体的任务说明。
+### Claude Code
 
-> 请备份原始文件，在 KiCad 副本上布线，保持器件位置。禁止自动布线。本板信号线宽 0.254 mm，电源线宽 0.508 mm，最小间距 0.254 mm。铺铜前先告诉我 DRC 结果及未连接项数量，并等我确认。主板双面铺 GND，隔离接口区域留空。
+```sh
+claude plugin marketplace add Magica-Chen/kicad-guided-routing
+claude plugin install kicad-routing@kicad-guided-routing
+```
 
-线宽、电源网络及铜区范围请按自己的板子填写。另附[布线方法](plugin/skills/kicad-guided-routing/references/routing.md)、[Live KiCad、Altium 和 STEP 交付说明](plugin/skills/kicad-guided-routing/references/handoffs.md)及 [MIT 许可证](LICENSE)。
+在会话中输入 `/kicad-routing:kicad-guided-routing`。
 
-## 将 KiCad 布线结果交回 Altium
+### DeepSeek Harness
 
-> 请将已布线的 KiCad 板导出为新的可编辑 `.PcbDoc` 文件。尽量沿用原 Altium 板的器件和库关联。核对焊盘倒角、过孔盖油、阻焊开窗、禁布区和实际铺铜，报告文件中保存的设计规则，以及重新铺铜前后的 DRC 结果。
+如果已经安装 `@magica-chen` 旧包，请先[确认新包可用并按指南迁移](docs/installation.md#migrate-from-the-old-package)。两个包注册的是同一个技能，不能并装。
 
-[导出指南](plugin/skills/kicad-guided-routing/references/altium-export.md)介绍如何在原 Altium 板副本上更新布线、从 KiCad 项目生成新板，或使用 Altium 导入向导。针对 Altium，插件提供操作指南和只读检查工具。生成新文件需要另备兼容的写入程序或 Altium Designer。核对已有文件无需安装 pcbferry 或 Fenolite。
+```sh
+# 在当前版本的源码根目录运行
+dsh plugin --profile web add "file:$PWD"
+```
 
-- [原生记录检查](plugin/skills/kicad-guided-routing/references/altium-binary-format.md)使用 Python 和 `olefile` 读取支持的 V6 格式记录，检查网络类、线宽和间距规则、铜区归属及过孔盖油标志。
-- [独立验证](plugin/skills/kicad-guided-routing/references/conversion-verification.md)使用 KiCad 10 的 `pcbnew` 模块比较原板与回读板，覆盖焊盘、阻焊、走线、封装内禁布区和实际铺铜。回读结果与 Altium Designer 原生 DRC 分开报告。[命令示例](docs/walkthrough.md#check-an-altium-return)
+[npm 版本发布后](docs/installation.md#install-in-a-terminal)，也可改用 `dsh plugin --profile web add @gauss_world/dsh-plugin-kicad-guided-routing`。重启同一个 profile，告诉助手“请使用 kicad-guided-routing 技能”。[通过 Discover 安装](docs/installation.md#install-in-the-web-interface)
+
+## 在自己的板上使用
+
+下面是一条示例指令。请把线宽、网络名和铺铜区域换成你的实际要求：
+
+> 先备份原板，在 KiCad 副本上布线。保持器件位置，禁止自动布线。信号线宽 0.254 mm，电源线宽 0.508 mm，最小间距 0.254 mm。保存显式计划并回读核对。铺铜前报告错误、警告和未连接项，等我确认。确认后在主板双面铺 GND，隔离接口区留空，保存并重新运行 DRC。
+
+如需交回可编辑的 Altium 板，另需兼容的写入程序或 Altium Designer。插件提供[导出指南](plugin/skills/kicad-guided-routing/references/altium-export.md)和[只读核查工具](plugin/skills/kicad-guided-routing/references/conversion-verification.md)。KiCad 回读不能替代 Altium 原生验证。
+
+[导入与布线](plugin/skills/kicad-guided-routing/references/routing.md) · [实时编辑与 STEP](plugin/skills/kicad-guided-routing/references/handoffs.md) · [Altium 核查示例](docs/walkthrough.md#check-an-altium-return) · [开发指南](docs/development.md)
+
+规划与反馈思路借鉴了 [PCBWorld](https://github.com/LGAI-Research/PCBWorld) 和 [PCBRouteAgent](https://github.com/chip-ai-agent/PCBRouteAgent)。项目采用 [MIT 许可证](LICENSE)。
